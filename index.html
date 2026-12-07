@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fairy — independent music platform</title>
 <style>
-@font-face{font-family:FairyCustom;src:url("kulivnccvobab-Regular(1).otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
-
+@font-face{font-family:Fairy;src:url("fairy-font.otf") format("opentype");font-display:swap}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:#111;font-family:FairyCustom,Helvetica,Arial,sans-serif}
+body{margin:0;background:#fff;color:#111;font-family:Fairy,Helvetica,Arial,sans-serif}
 a{color:inherit;text-decoration:none}
 header{display:flex;justify-content:space-between;align-items:center;padding:24px 4vw;border-bottom:1px solid #ddd}
 nav{display:flex;gap:24px;flex-wrap:wrap}
@@ -49,8 +48,33 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:5px}
 @media(max-width:600px){.live-volume{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-body,.brand,.hero h1,.section h2,.live-player button{font-weight:400;font-synthesis:none}
-.brand,.hero h1,.section h2{letter-spacing:normal}
+.maker-section h2{font-size:clamp(42px,8vw,104px)}
+.maker-tabs{display:flex;gap:8px;margin:0 0 22px}
+.maker-tabs button,.maker-stage-tools button{border:1px solid #111;background:#fff;padding:11px 16px;font:inherit;font-size:12px;cursor:pointer}
+.maker-tabs button.active,.maker-stage-tools button:hover{background:#111;color:#fff}
+.maker-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:28px;align-items:start}
+.maker-stage-wrap{min-width:0}
+.maker-stage{position:relative;min-height:480px;background:#f1f1f1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#maker-character{width:min(66%,360px);height:auto;object-fit:contain;image-rendering:pixelated;transition:width .15s,filter .15s;z-index:1}
+.maker-accessory{position:absolute;z-index:2;top:24%;right:26%;font-family:Arial,sans-serif;font-size:clamp(32px,5vw,58px);line-height:1;pointer-events:none}
+.speech-bubble{position:absolute;z-index:3;max-width:48%;min-width:110px;padding:14px 17px;background:#fff;border:2px solid #111;border-radius:18px;color:#111;font-size:clamp(12px,1.3vw,17px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.speech-bubble i{position:absolute;left:24px;bottom:-13px;width:20px;height:20px;background:#fff;border-left:2px solid #111;border-bottom:2px solid #111;transform:skew(-25deg) rotate(-35deg)}
+.speech-bubble.thought{border-radius:50%;padding:22px}.speech-bubble.thought i{border-radius:50%;width:12px;height:12px;left:18px;bottom:-18px;box-shadow:14px 10px 0 -3px #fff,14px 10px 0 -1px #111}
+.speech-bubble.shout{border-radius:0;clip-path:polygon(0 8%,12% 0,22% 8%,35% 0,48% 8%,62% 0,75% 8%,100% 0,92% 100%,70% 92%,54% 100%,38% 92%,20% 100%,0 90%)}
+.speech-bubble.box{border-radius:0}.speech-bubble.box i{display:none}
+.speech-bubble.pos-top{top:8%;left:50%;transform:translateX(-50%)}
+.speech-bubble.pos-left{left:4%;top:42%}.speech-bubble.pos-right{right:4%;top:42%}.speech-bubble.pos-bottom{bottom:7%;left:50%;transform:translateX(-50%)}
+.maker-stage-tools{display:flex;gap:8px;padding-top:12px}
+.maker-controls{border-top:1px solid #111}
+.maker-control-group{padding:17px 0;border-bottom:1px solid #ddd;display:flex;flex-direction:column;gap:10px}
+.maker-control-group label{font-size:11px;letter-spacing:.1em;font-weight:bold}
+.maker-control-group select,.maker-control-group textarea{font:inherit;border:1px solid #aaa;border-radius:0;background:#fff;padding:10px;color:#111;width:100%}
+.maker-control-group input[type=range]{width:100%;accent-color:#111}
+.maker-control-group small{font-size:11px;color:#666;text-align:right}
+.maker-swatches{display:flex;gap:10px}.swatch{width:28px;height:28px;border:1px solid #aaa;border-radius:50%;background:#fff;cursor:pointer}.swatch.selected{outline:2px solid #111;outline-offset:3px}.swatch.pink{background:#f3a8c5}.swatch.blue{background:#a5d7ef}.swatch.lime{background:#c5e56b}.swatch.violet{background:#c2a6eb}
+.maker-download{margin-top:20px;width:100%;padding:16px;background:#111;color:#fff;border:0;font:inherit;font-weight:bold;cursor:pointer}.maker-note{font-size:11px;color:#777;line-height:1.5}
+@media(max-width:760px){.maker-layout{grid-template-columns:1fr}.maker-stage{min-height:390px}.maker-controls{margin-top:18px}}
+
 </style>
 </head>
 <body>
@@ -59,6 +83,7 @@ body,.brand,.hero h1,.section h2,.live-player button{font-weight:400;font-synthe
   <nav aria-label="Main navigation">
     <a href="#sc">SC</a>
     <a href="#radio">Radio</a>
+    <a href="#maker">Maker</a>
   </nav>
 </header>
 <main id="home">
@@ -84,6 +109,65 @@ body,.brand,.hero h1,.section h2,.live-player button{font-weight:400;font-synthe
       <audio id="live-audio" preload="none" src="https://a4.asurahosting.com:8520/radio.mp3"></audio>
     </div>
   </section>
+
+  <section class="section maker-section" id="maker">
+    <h2>FAIRY MAKER</h2>
+    <div class="maker-tabs" role="tablist" aria-label="Maker mode">
+      <button class="maker-tab active" data-mode="character" type="button">CHARACTER</button>
+      <button class="maker-tab" data-mode="comic" type="button">COMIC</button>
+    </div>
+    <div class="maker-layout">
+      <div class="maker-stage-wrap">
+        <div class="maker-stage" id="maker-stage">
+          <div class="speech-bubble" id="speech-bubble" hidden><span id="bubble-copy">hello, internet!</span><i></i></div>
+          <img id="maker-character" src="character.png" alt="Your Fairy character" />
+          <span class="maker-accessory" id="maker-accessory" aria-hidden="true"></span>
+        </div>
+        <div class="maker-stage-tools">
+          <button type="button" id="randomize">RANDOMIZE</button>
+          <button type="button" id="reset-maker">RESET</button>
+        </div>
+      </div>
+      <div class="maker-controls">
+        <div class="maker-control-group">
+          <label for="maker-accessory-select">ACCESSORY</label>
+          <select id="maker-accessory-select"><option value="">None</option><option value="✦">Star</option><option value="♡">Heart</option><option value="✿">Flower</option><option value="♢">Crystal</option><option value="☾">Moon</option><option value="⚡">Lightning</option></select>
+        </div>
+        <div class="maker-control-group">
+          <label for="maker-scale">CHARACTER SIZE</label>
+          <input id="maker-scale" type="range" min="65" max="125" value="100" />
+        </div>
+        <div class="maker-control-group">
+          <label>COLOR FILTER</label>
+          <div class="maker-swatches" id="maker-swatches">
+            <button class="swatch selected" data-filter="none" aria-label="Original" type="button"></button>
+            <button class="swatch pink" data-filter="pink" aria-label="Pink" type="button"></button>
+            <button class="swatch blue" data-filter="blue" aria-label="Blue" type="button"></button>
+            <button class="swatch lime" data-filter="lime" aria-label="Lime" type="button"></button>
+            <button class="swatch violet" data-filter="violet" aria-label="Violet" type="button"></button>
+          </div>
+        </div>
+        <div class="comic-controls" id="comic-controls" hidden>
+          <div class="maker-control-group">
+            <label for="bubble-text">SPEECH BUBBLE TEXT</label>
+            <textarea id="bubble-text" maxlength="120" rows="3">hello, internet!</textarea>
+            <small><span id="bubble-count">15</span>/120</small>
+          </div>
+          <div class="maker-control-group">
+            <label for="bubble-style">BUBBLE STYLE</label>
+            <select id="bubble-style"><option value="speech">Speech</option><option value="thought">Thought</option><option value="shout">Shout</option><option value="box">Caption box</option></select>
+          </div>
+          <div class="maker-control-group">
+            <label for="bubble-position">BUBBLE POSITION</label>
+            <select id="bubble-position"><option value="top">Above character</option><option value="left">Left side</option><option value="right">Right side</option><option value="bottom">Below character</option></select>
+          </div>
+        </div>
+        <button class="maker-download" id="download-character" type="button">DOWNLOAD PNG ↗</button>
+        <p class="maker-note">Your character is made in the browser. Nothing is uploaded.</p>
+      </div>
+    </div>
+  </section>
+
 </main>
 <footer>
   <a class="brand" href="#home">fairy</a>
@@ -96,7 +180,7 @@ positions.forEach(([x,y,r],i)=>{
   b.className='mascot';
   b.style.cssText=`left:${x}%;top:${y}%;--r:${r}deg`;
   b.setAttribute('aria-label',`Interact with mascot ${i+1}`);
-  b.innerHTML=`<img src="character.webp" alt="" />`;
+  b.innerHTML=`<img src="character.png" alt="" />`;
   b.addEventListener('click',()=>{
     b.classList.remove('active');
     void b.offsetWidth;
@@ -133,6 +217,43 @@ toggle.addEventListener('click',async()=>{
 audio.addEventListener('playing',()=>{toggle.parentElement.classList.add('playing');status.textContent='LIVE';});
 audio.addEventListener('waiting',()=>{if(toggle.textContent==='Pause')status.textContent='Buffering…';});
 audio.addEventListener('error',()=>{if(toggle.textContent==='Pause'){resetLive();status.textContent='Stream unavailable — try again';}});
+
+const makerImg=document.getElementById('maker-character');
+const accessorySelect=document.getElementById('maker-accessory-select');
+const accessoryEl=document.getElementById('maker-accessory');
+const scaleControl=document.getElementById('maker-scale');
+const bubble=document.getElementById('speech-bubble');
+const bubbleText=document.getElementById('bubble-text');
+const bubbleCopy=document.getElementById('bubble-copy');
+const bubbleStyle=document.getElementById('bubble-style');
+const bubblePosition=document.getElementById('bubble-position');
+let makerMode='character',makerFilter='none';
+function setMode(mode){makerMode=mode;document.querySelectorAll('.maker-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));document.getElementById('comic-controls').hidden=mode!=='comic';bubble.hidden=mode!=='comic';}
+document.querySelectorAll('.maker-tab').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+accessorySelect.addEventListener('change',()=>accessoryEl.textContent=accessorySelect.value);
+scaleControl.addEventListener('input',()=>makerImg.style.width=(Number(scaleControl.value)*.66)+'%');
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{makerFilter=b.dataset.filter;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('selected',x===b));const filters={none:'none',pink:'sepia(.3) saturate(1.3) hue-rotate(290deg)',blue:'sepia(.25) saturate(1.4) hue-rotate(165deg)',lime:'sepia(.45) saturate(1.7) hue-rotate(25deg)',violet:'sepia(.35) saturate(1.4) hue-rotate(230deg)'};makerImg.style.filter=filters[makerFilter];}));
+function updateBubble(){bubbleCopy.textContent=bubbleText.value||' ';document.getElementById('bubble-count').textContent=bubbleText.value.length;bubble.className='speech-bubble '+bubbleStyle.value+' pos-'+bubblePosition.value;}
+bubbleText.addEventListener('input',updateBubble);bubbleStyle.addEventListener('change',updateBubble);bubblePosition.addEventListener('change',updateBubble);updateBubble();
+document.getElementById('randomize').addEventListener('click',()=>{const opts=['','✦','♡','✿','♢','☾','⚡'];accessorySelect.value=opts[Math.floor(Math.random()*opts.length)];accessoryEl.textContent=accessorySelect.value;scaleControl.value=String(75+Math.floor(Math.random()*46));makerImg.style.width=(Number(scaleControl.value)*.66)+'%';const swatches=[...document.querySelectorAll('.swatch')];swatches[Math.floor(Math.random()*swatches.length)].click();});
+document.getElementById('reset-maker').addEventListener('click',()=>{accessorySelect.value='';accessoryEl.textContent='';scaleControl.value='100';makerImg.style.width='66%';document.querySelector('.swatch[data-filter="none"]').click();bubbleText.value='hello, internet!';bubbleStyle.value='speech';bubblePosition.value='top';updateBubble();setMode('character');});
+document.getElementById('download-character').addEventListener('click',()=>{
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=1000;canvas.height=1000;
+ const img=new Image();img.onload=()=>{
+  const scale=Number(scaleControl.value)/100,drawW=650*scale,drawH=drawW*img.height/img.width,x=(1000-drawW)/2,y=(1000-drawH)/2+30;
+  if(makerFilter!=='none'){ctx.filter=makerFilter==='pink'?'sepia(.3) saturate(1.3) hue-rotate(290deg)':makerFilter==='blue'?'sepia(.25) saturate(1.4) hue-rotate(165deg)':makerFilter==='lime'?'sepia(.45) saturate(1.7) hue-rotate(25deg)':'sepia(.35) saturate(1.4) hue-rotate(230deg)';}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x,y,drawW,drawH);ctx.filter='none';
+  if(accessorySelect.value){ctx.font='bold 90px Arial';ctx.textAlign='center';ctx.fillStyle='#111';ctx.fillText(accessorySelect.value,x+drawW*.78,y+drawH*.18);}
+  if(makerMode==='comic'&&bubbleText.value.trim()){
+   const text=bubbleText.value.trim(),lines=[];ctx.font='bold 34px Fairy, Arial';const max=390;let line='';for(const word of text.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);
+   const bw=Math.min(500,Math.max(220,Math.max(...lines.map(t=>ctx.measureText(t).width))+54)),bh=lines.length*43+42;let bx=250,by=55;if(bubblePosition.value==='left')bx=35;if(bubblePosition.value==='right')bx=465;if(bubblePosition.value==='bottom')by=1000-bh-35;
+   ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=7;ctx.beginPath();if(bubbleStyle.value==='thought')ctx.ellipse(bx+bw/2,by+bh/2,bw/2,bh/2,0,0,Math.PI*2);else ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();if(bubbleStyle.value==='speech'){ctx.beginPath();ctx.moveTo(bx+65,by+bh-2);ctx.lineTo(bx+42,by+bh+35);ctx.lineTo(bx+115,by+bh-2);ctx.closePath();ctx.fill();ctx.stroke();}
+   ctx.fillStyle='#111';ctx.textAlign='center';lines.forEach((t,i)=>ctx.fillText(t,bx+bw/2,by+42+i*43));
+  }
+  const a=document.createElement('a');a.download=makerMode==='comic'?'fairy-comic.png':'fairy-character.png';a.href=canvas.toDataURL('image/png');a.click();
+ };img.src='character.png';
+});
+
 </script>
 </body>
 </html>
