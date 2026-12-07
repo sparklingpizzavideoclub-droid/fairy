@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fairy — independent music platform</title>
+<style>
+@font-face{font-family:FairyCustom;src:url("kulivnccvobab-Regular(1).otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#111;font-family:FairyCustom,Helvetica,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 4vw;border-bottom:1px solid #ddd}
+nav{display:flex;gap:24px;flex-wrap:wrap}
+nav a:hover{text-decoration:underline}
+.brand{font-weight:800;font-size:26px;letter-spacing:-2px}
+.hero{height:min(76vw,720px);min-height:450px;position:relative;overflow:hidden;display:grid;place-items:center}
+.hero h1{font-size:clamp(130px,32vw,450px);letter-spacing:-.095em;line-height:.8;margin:0 .08em 0 0;z-index:2;pointer-events:none;position:relative}
+.orbit{position:absolute;inset:0}
+.mascot{position:absolute;width:clamp(78px,13vw,158px);transform:translate(-50%,-50%) rotate(var(--r));border:0;background:none;padding:0;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.3,1.5);z-index:3}
+.mascot:hover,.mascot:focus-visible{transform:translate(-50%,-50%) rotate(calc(var(--r) + 10deg)) scale(1.16)}
+.mascot img{display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 0 0 rgba(0,0,0,0))}
+.mascot.active{animation:bounce .45s ease}
+@keyframes bounce{50%{scale:1.18}}
+.tag{position:absolute;bottom:20px;left:4vw;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.counter{position:absolute;bottom:20px;right:4vw;font-size:12px}
+.section{padding:36px 4vw 72px;border-top:1px solid #111;scroll-margin-top:20px}
+.section h2{font-size:clamp(48px,10vw,130px);letter-spacing:-.075em;line-height:1;margin:0 0 32px}
+footer{padding:30px 4vw;border-top:1px solid #111;display:flex;justify-content:space-between}
+button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:5px}
+.radio-top{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #111;padding:16px 0;font-size:12px;letter-spacing:.05em}
+#fairy-player{display:block;border:0;max-width:100%}
+@media(max-width:600px){
+  header{align-items:flex-start;gap:20px}
+  nav{gap:10px 15px;font-size:12px;justify-content:flex-end}
+  .hero{min-height:420px}
+  .mascot{width:88px}
+  .hero h1{font-size:34vw}
+  .tag{max-width:65%}
+  #fairy-player{height:400px}
+}
+.live-player{display:flex;align-items:center;gap:16px;border-top:1px solid #111;border-bottom:1px solid #111;padding:20px 0;flex-wrap:wrap}
+.live-player button{font:inherit;font-weight:bold;background:#111;color:white;border:0;padding:12px 28px;cursor:pointer}
+.live-indicator{width:8px;height:8px;border-radius:50%;background:#aaa}
+.live-player.playing .live-indicator{background:#00c853}
+.live-volume{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px}
+.live-volume input{accent-color:#111;width:100px}
+@media(max-width:600px){.live-volume{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body,.brand,.hero h1,.section h2,.live-player button{font-weight:400;font-synthesis:none}
+.brand,.hero h1,.section h2{letter-spacing:normal}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#home">fairy</a>
+  <nav aria-label="Main navigation">
+    <a href="#sc">SC</a>
+    <a href="#radio">Radio</a>
+  </nav>
+</header>
+<main id="home">
+  <div class="hero">
+    <h1>fairy</h1>
+    <div class="orbit" id="orbit"></div>
+    <div class="tag">Independent music &amp; culture platform</div>
+    <div class="counter" id="counter" aria-live="polite">01 — 06</div>
+  </div>
+
+  <section class="section" id="sc">
+    <h2>SC</h2>
+    <iframe id="fairy-player" title="Fairy SoundCloud mixes" width="100%" height="450" scrolling="no" frameborder="0" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ffairy22323&amp;color=%23111111&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;visual=false"></iframe>
+  </section>
+
+  <section class="section" id="radio">
+    <h2>Radio</h2>
+    <div class="live-player">
+      <button id="live-toggle" type="button" aria-label="Play live radio">Play</button>
+      <span class="live-indicator" aria-hidden="true"></span>
+      <span id="live-status" role="status">LIVE</span>
+      <label class="live-volume">Volume <input id="live-volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Radio volume"></label>
+      <audio id="live-audio" preload="none" src="https://a4.asurahosting.com:8520/radio.mp3"></audio>
+    </div>
+  </section>
+</main>
+<footer>
+  <a class="brand" href="#home">fairy</a>
+  <span>Independent platform</span>
+</footer>
+<script>
+const positions=[[16,24,-10],[34,74,8],[84,22,14],[86,67,-9],[56,14,4],[18,63,-6]];
+positions.forEach(([x,y,r],i)=>{
+  const b=document.createElement('button');
+  b.className='mascot';
+  b.style.cssText=`left:${x}%;top:${y}%;--r:${r}deg`;
+  b.setAttribute('aria-label',`Interact with mascot ${i+1}`);
+  b.innerHTML=`<img src="character.webp" alt="" />`;
+  b.addEventListener('click',()=>{
+    b.classList.remove('active');
+    void b.offsetWidth;
+    b.classList.add('active');
+    document.getElementById('counter').textContent=`0${i+1} — 06`;
+  });
+  document.getElementById('orbit').appendChild(b);
+});
+
+const audio=document.getElementById('live-audio'),toggle=document.getElementById('live-toggle'),status=document.getElementById('live-status'),volume=document.getElementById('live-volume');
+audio.volume=Number(volume.value);
+volume.addEventListener('input',()=>audio.volume=Number(volume.value));
+function resetLive(){
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  toggle.textContent='Play';
+  toggle.setAttribute('aria-label','Play live radio');
+  toggle.parentElement.classList.remove('playing');
+  status.textContent='LIVE';
+}
+toggle.addEventListener('click',async()=>{
+  if(!audio.paused||toggle.textContent==='Pause'){
+    resetLive();
+    return;
+  }
+  audio.src='https://a4.asurahosting.com:8520/radio.mp3';
+  toggle.textContent='Pause';
+  toggle.setAttribute('aria-label','Pause live radio');
+  status.textContent='Connecting…';
+  try{await audio.play();}
+  catch(e){if(toggle.textContent==='Pause'){resetLive();status.textContent='Stream unavailable — try again';}}
+});
+audio.addEventListener('playing',()=>{toggle.parentElement.classList.add('playing');status.textContent='LIVE';});
+audio.addEventListener('waiting',()=>{if(toggle.textContent==='Pause')status.textContent='Buffering…';});
+audio.addEventListener('error',()=>{if(toggle.textContent==='Pause'){resetLive();status.textContent='Stream unavailable — try again';}});
+</script>
+</body>
+</html>
