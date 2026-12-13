@@ -75,31 +75,98 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:5px}
 .maker-download{margin-top:20px;width:100%;padding:16px;background:#111;color:#fff;border:0;font:inherit;font-weight:bold;cursor:pointer}.maker-note{font-size:11px;color:#777;line-height:1.5}
 @media(max-width:760px){.maker-layout{grid-template-columns:1fr}.maker-stage{min-height:390px}.maker-controls{margin-top:18px}}
 
+
+/* Miro-like infinite board navigation */
+:root{--board-bg:#e9e9e7;--board-grid:rgba(20,20,20,.075)}
+body{overflow:hidden}
+header{position:relative;z-index:50;background:#fff}
+.board-viewport{height:calc(100vh - 77px);position:relative;overflow:hidden;cursor:grab;background-color:var(--board-bg);background-image:radial-gradient(var(--board-grid) 1px,transparent 1px);background-size:24px 24px;touch-action:none}
+.board-viewport.is-dragging{cursor:grabbing}
+.board-canvas{position:absolute;left:0;top:0;width:3000px;height:2200px;transform-origin:0 0;will-change:transform}
+.board-node{position:absolute;background:#fff;border:1px solid #d0d0ce;box-shadow:0 8px 30px rgba(0,0,0,.055);cursor:default}
+.board-node .section{border:0;padding:32px 36px 42px}
+.board-node h2{margin-bottom:24px}
+#home.board-node{left:1060px;top:650px;width:820px;height:560px;overflow:hidden}
+#home .hero{height:100%;min-height:0}
+#home .hero h1{font-size:clamp(150px,18vw,310px)}
+#home .mascot{width:118px}
+#sc.board-node{left:170px;top:230px;width:760px}
+#radio.board-node{left:2040px;top:270px;width:700px}
+#maker.board-node{left:900px;top:1370px;width:1040px}
+#maker .maker-stage{min-height:430px}
+#maker .maker-layout{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr)}
+.board-label{position:absolute;top:-42px;left:0;font:12px Arial,sans-serif;letter-spacing:.16em;color:#555;text-transform:uppercase;white-space:nowrap}
+.board-controls{position:absolute;z-index:40;right:20px;bottom:20px;display:flex;gap:6px;background:#fff;padding:6px;border:1px solid #ccc;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.board-controls button{width:38px;height:38px;border:0;background:#fff;font:20px Arial;cursor:pointer}
+.board-controls button:hover{background:#eee}
+.board-hint{position:absolute;z-index:30;left:20px;bottom:24px;padding:9px 12px;background:rgba(255,255,255,.9);font:11px Arial,sans-serif;color:#555;border:1px solid #ddd;pointer-events:none}
+.board-zoom{position:absolute;z-index:30;right:20px;top:18px;font:11px Arial,sans-serif;color:#555;background:rgba(255,255,255,.9);padding:7px 10px;border:1px solid #ddd;pointer-events:none}
+header nav a{cursor:pointer}
+footer{display:none}
+@media(max-width:760px){header{padding:16px 4vw}.board-viewport{height:calc(100vh - 65px)}.board-canvas{width:2200px;height:1900px}#home.board-node{left:660px;top:600px;width:680px;height:440px}#home .hero h1{font-size:230px}#home .mascot{width:85px}#sc.board-node{left:80px;top:160px;width:580px}#radio.board-node{left:1430px;top:160px;width:580px}#maker.board-node{left:540px;top:1170px;width:760px}#maker .maker-layout{grid-template-columns:1fr}.board-node .section{padding:24px}.board-hint{max-width:60%;line-height:1.4}}
+
+
+/* Prevent accidental text selection while panning the board */
+.board-viewport,
+.board-canvas,
+.board-node,
+.board-node *,
+.board-label,
+.board-hint,
+.board-zoom,
+.board-controls {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.board-viewport {
+  cursor: grab;
+  touch-action: none;
+}
+.board-viewport.is-dragging,
+.board-viewport.is-dragging * {
+  cursor: grabbing !important;
+}
+.board-viewport.is-dragging {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+.board-node iframe,
+.board-node audio,
+.board-node button,
+.board-node input,
+.board-node textarea,
+.board-node select,
+.board-node a {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="#home">fairy</a>
+  <a class="brand" href="#home" data-board-target="home">fairy</a>
   <nav aria-label="Main navigation">
-    <a href="#sc">SC</a>
-    <a href="#radio">Radio</a>
-    <a href="#maker">Maker</a>
+    <a href="#sc" data-board-target="sc">SC</a>
+    <a href="#radio" data-board-target="radio">Radio</a>
+    <a href="#maker" data-board-target="maker">Maker</a>
   </nav>
 </header>
-<main id="home">
-  <div class="hero">
+<main id="board-viewport" class="board-viewport" aria-label="Fairy website board"><div class="board-canvas" id="board-canvas">
+  <section class="board-node" id="home"><div class="board-label">01 / HOME</div><div class="hero">
     <h1>fairy</h1>
     <div class="orbit" id="orbit"></div>
     <div class="tag">Independent music &amp; culture platform</div>
     <div class="counter" id="counter" aria-live="polite">01 — 06</div>
-  </div>
+  </div></section>
 
-  <section class="section" id="sc">
+  <section class="board-node section" id="sc"><div class="board-label">02 / SOUND CLOUD</div>
     <h2>SC</h2>
     <iframe id="fairy-player" title="Fairy SoundCloud mixes" width="100%" height="450" scrolling="no" frameborder="0" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ffairy22323&amp;color=%23111111&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;visual=false"></iframe>
   </section>
 
-  <section class="section" id="radio">
+  <section class="board-node section" id="radio"><div class="board-label">03 / LIVE STREAM</div>
     <h2>Radio</h2>
     <div class="live-player">
       <button id="live-toggle" type="button" aria-label="Play live radio">Play</button>
@@ -110,7 +177,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:5px}
     </div>
   </section>
 
-  <section class="section maker-section" id="maker">
+  <section class="board-node section maker-section" id="maker"><div class="board-label">04 / CHARACTER LAB</div>
     <h2>FAIRY MAKER</h2>
     <div class="maker-tabs" role="tablist" aria-label="Maker mode">
       <button class="maker-tab active" data-mode="character" type="button">CHARACTER</button>
@@ -168,6 +235,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:5px}
     </div>
   </section>
 
+</div><div class="board-zoom" id="board-zoom">100%</div><div class="board-hint">DRAG TO MOVE · SCROLL TO ZOOM · USE TOP MENU TO FIND SECTIONS</div><div class="board-controls" aria-label="Board controls"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-reset" aria-label="Reset view">⌂</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></div>
 </main>
 <footer>
   <a class="brand" href="#home">fairy</a>
@@ -254,6 +322,10 @@ document.getElementById('download-character').addEventListener('click',()=>{
  };img.src='character.png';
 });
 
+
+// Infinite-board navigation: drag to pan, wheel/pinch to zoom, menu to jump between spaces.
+(()=>{const viewport=document.getElementById('board-viewport'),canvas=document.getElementById('board-canvas'),zoomLabel=document.getElementById('board-zoom');if(!viewport||!canvas)return;let scale=.72,tx=0,ty=0,drag=null;const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function render(){canvas.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;zoomLabel.textContent=Math.round(scale*100)+'%'}function centerOn(id){const node=document.getElementById(id);if(!node)return;const vw=viewport.clientWidth,vh=viewport.clientHeight,cx=node.offsetLeft+node.offsetWidth/2,cy=node.offsetTop+node.offsetHeight/2;scale=window.innerWidth<760?.55:.72;tx=vw/2-cx*scale;ty=vh/2-cy*scale;render()}function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){const wx=(cx-tx)/scale,wy=(cy-ty)/scale;scale=clamp(next,.28,1.35);tx=cx-wx*scale;ty=cy-wy*scale;render()}viewport.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,a,input,select,textarea,iframe,audio,label'))return;
+  e.preventDefault(); window.getSelection?.()?.removeAllRanges();drag={x:e.clientX,y:e.clientY,tx,ty};viewport.classList.add('is-dragging');viewport.setPointerCapture(e.pointerId)});viewport.addEventListener('pointermove',e=>{if(!drag)return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;render()});function endDrag(){drag=null;viewport.classList.remove('is-dragging')}viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);viewport.addEventListener('wheel',e=>{e.preventDefault();zoomAt(scale*(e.deltaY<0?1.08:.92),e.clientX-viewport.getBoundingClientRect().left,e.clientY-viewport.getBoundingClientRect().top)},{passive:false});document.querySelectorAll('[data-board-target]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();centerOn(a.dataset.boardTarget)}));document.getElementById('zoom-in').addEventListener('click',()=>zoomAt(scale*1.15));document.getElementById('zoom-out').addEventListener('click',()=>zoomAt(scale/1.15));document.getElementById('zoom-reset').addEventListener('click',()=>centerOn('home'));window.addEventListener('resize',render);centerOn('home')})();
 </script>
 </body>
 </html>
